@@ -1,0 +1,11 @@
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+libdir=@libdir@
+includedir=@includedir@
+
+Name: module_sock_raw
+Description: robotkernel sock_raw module. 
+URL: rmc-github.robotic.dlr.de:robotkernel/module_sock_raw.git
+Version: @VERSION@
+Cflags: -I@includedir@ 
+

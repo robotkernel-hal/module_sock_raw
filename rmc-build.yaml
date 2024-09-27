@@ -1,0 +1,8 @@
+_: &build_configs
+  - imports: [linux_defaults_build_profile]
+
+builds:
+  - context: conan
+    build_file: conanfile.py
+    configurations:
+      - imports: [linux_defaults_build_profile]
