@@ -36,9 +36,6 @@
 #include <string.h>
 #include <errno.h>
 
-#include <libosal/osal.h>
-#include <libosal/timer.h>
-
 MODULE_DEF(module_sock_raw, module_sock_raw::sock_raw)
 
 using namespace std;
