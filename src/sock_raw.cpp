@@ -149,6 +149,14 @@ void sock_raw::set_state_init_2_preop() {
 
         std::this_thread::sleep_for(1000ms);
     }
+    
+    struct packet_mreq mreq = {0};
+    mreq.mr_ifindex = ifindex; // Use if_nametoindex("eth0") to get this
+    mreq.mr_type = PACKET_MR_PROMISC;
+
+    if (setsockopt(sockfd, SOL_PACKET, PACKET_ADD_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
+        perror("setsockopt PACKET_ADD_MEMBERSHIP");
+    }
 
     log(info, "binding raw socket to %s\n", ifname.c_str());
 
