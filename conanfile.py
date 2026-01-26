@@ -8,5 +8,8 @@ class ModuleEslProject(ConanFile):
     description = "robotkernel module to provide SOCK_RAW as robotkernel stream."
     url = "https://rmc-github.robotic.dlr.de/robotkernel/module_sock_raw"
     exports_sources = ["*", "!.gitignore"]
-    requires = [ "robotkernel/[~=5]@robotkernel/stable" ]
+    requires = [ "robotkernel/[~6]@robotkernel/unstable" ]
+
+    def source(self):
+        self.run(f"sed 's/AC_INIT(.*/AC_INIT([{self.name}], [{self.version}], [{self.author}])/' configure.ac.in > configure.ac")
 
