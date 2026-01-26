@@ -84,11 +84,11 @@ class sock_raw :
         // STATE MACHINE FUNCTIONS
         //*********************************************
 
-        //! State transition from PREOP to SAFEOP
-        virtual void set_state_safeop_2_preop() override;
+        //! State transition from PREOP to INIT
+        virtual void set_state_preop_2_init() override;
 
-        //! State transition from PREOP to SAFEOP
-        virtual void set_state_preop_2_safeop() override;
+        //! State transition from INIT to PREOP
+        virtual void set_state_init_2_preop() override;
 };
 
 //! module_sock_raw::

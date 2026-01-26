@@ -85,8 +85,8 @@ sock_raw::sock_raw(const std::string& name, const YAML::Node& node) :
     protocol = get_as<uint16_t>(node, "protocol", ETH_P_ALL);
 } 
 
-//! State transition from PREOP to SAFEOP
-void sock_raw::set_state_safeop_2_preop() {
+//! State transition from PREOP to INIT
+void sock_raw::set_state_preop_2_init() {
     // remove stream device
     remove_device(shared_from_this_as<stream>());
 
@@ -94,8 +94,8 @@ void sock_raw::set_state_safeop_2_preop() {
     sockfd = 0;
 }
 
-//! State transition from PREOP to SAFEOP
-void sock_raw::set_state_preop_2_safeop() {
+//! State transition from INIT to PREOP
+void sock_raw::set_state_init_2_preop() {
     int i, ifindex;
     struct ifreq ifr;
 
