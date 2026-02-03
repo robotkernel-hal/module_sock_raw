@@ -29,6 +29,10 @@
 #include <condition_variable>
 #include <mutex>
 
+#ifdef __linux
+#include <sys/epoll.h>
+#endif
+
 #include "robotkernel/robotkernel.h"
 #include "robotkernel/trigger_base.h"
 #include "robotkernel/module_base.h"
@@ -45,6 +49,13 @@ class sock_raw :
     public robotkernel::stream
 {
     public: 
+#ifdef __linux
+        static const int MAX_EVENTS = 1;
+
+        int epfd;
+        struct epoll_event events[MAX_EVENTS];
+#endif
+
         int sockfd;
         std::string ifname;
         uint64_t recv_timeout_ns;

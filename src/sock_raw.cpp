@@ -81,7 +81,7 @@ sock_raw::sock_raw(const std::string& name, const YAML::Node& node) :
     stream(name, "sock_raw")
 {
     ifname = get_as<string>(node, "ifname");
-    recv_timeout_ns = get_as<uint64_t>(node, "recv_timeout_ns");
+    recv_timeout_ns = get_as<uint64_t>(node, "recv_timeout_ns", 1000000);
     protocol = get_as<uint16_t>(node, "protocol", ETH_P_ALL);
 } 
 
@@ -108,12 +108,26 @@ void sock_raw::set_state_init_2_preop() {
         throw runtime_error(string_printf("socket error on opening SOCK_RAW: %s\n", strerror(errno)));
     }
 
-    // set timeouts
+#ifdef __linux
+    if (fcntl(sockfd, F_SETFL, fcntl(sockfd, F_GETFL, 0) | O_NONBLOCK) == -1) {
+		throw runtime_error(string_printf("socker error on setting to non-blocking!"));;
+	}
+
+    epfd = epoll_create(1);
+    
+    struct epoll_event ev;
+	ev.events = EPOLLIN;
+	ev.data.fd = sockfd;
+	if (epoll_ctl(epfd, EPOLL_CTL_ADD, sockfd, &ev) == -1) {
+        throw runtime_error(string_printf("epoll error: %s\n", strerror(errno)));
+	}
+#else
     struct timeval timeout;
-    timeout.tv_sec = recv_timeout_ns / 1000000000;
-    timeout.tv_usec = recv_timeout_ns % 1000000000;
+    timeout.tv_sec = (recv_timeout_ns / 1000) / 1000000;
+    timeout.tv_usec = (recv_timeout_ns / 1000) % 1000000;
     setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
     setsockopt(sockfd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+#endif
 
     // do not route our frames
     i = 1;
@@ -186,8 +200,36 @@ void sock_raw::set_state_init_2_preop() {
  * \return Size of read bytes.
  */
 size_t sock_raw::read(void* buf, size_t bufsize) {
-    ssize_t bytesrx = ::recv(sockfd, buf, bufsize, 0);
-    return (size_t)bytesrx;
+#ifdef __linux
+    int i, nfds = epoll_wait(epfd, events, MAX_EVENTS, recv_timeout_ns / 1000000);
+    for (i = 0; i < nfds; i++) {
+        if (events[i].events & EPOLLIN) {
+            ssize_t bytesrx = ::recv(sockfd, buf, bufsize, 0);
+            return (size_t)bytesrx;
+        }
+    }
+#else
+    struct pollfd pfd;
+    pfd.fd = sockfd;
+    pfd.events = POLLIN;
+
+    int recv_timeout_ms = recv_timeout_ns / 1000000;
+    int activity = poll(&pfd, 1, recv_timeout_ms); // timeout in milliseconds
+
+    if (activity < 0) {
+        perror("poll");
+        return -1;
+    } else if (activity == 0) {
+        return 0; // timeout
+    }
+
+    if (pfd.revents & POLLIN) {
+        ssize_t bytesrx = ::recv(sockfd, buf, bufsize, 0);
+        return (size_t)bytesrx;
+    }
+#endif
+
+    return 0;
 }
 
 //! Character stream based data write
