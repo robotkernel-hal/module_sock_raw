@@ -1,4 +1,4 @@
-module-sock-raw (6.0.0) unstable; urgency=low
+module-sock-raw (6.0.0) stable; urgency=low
 
   * fix: build against robotkernel 6
 
